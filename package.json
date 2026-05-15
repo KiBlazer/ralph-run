@@ -1,6 +1,6 @@
 {
   "name": "@kiblazer/ralph-run",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Unattended iterative Claude Code execution loop",
   "main": "dist/index.js",
   "bin": {

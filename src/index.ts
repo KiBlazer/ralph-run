@@ -15,8 +15,8 @@ program
   .name("ralph-run")
   .description("Unattended iterative AI agent execution loop")
   .version(packageJson.version)
-  .requiredOption("--prompt <text>", "Prompt text to send to agent")
-  .option("--prompt-file <path>", "Read prompt from file (overrides --prompt)")
+  .option("--prompt <text>", "Prompt text to send to agent")
+  .option("--prompt-file <path>", "Read prompt from file")
   .option("--agent <name>", `Agent to use: ${Object.keys(AGENTS).join(", ")}`, "claude")
   .option("--runs <n>", "Number of successful runs to achieve", "1")
   .option("--project-dir <path>", "Working directory", ".")
@@ -31,6 +31,12 @@ program
   .option("--countdown <seconds>", "Countdown between rounds", "10")
   .option("--max-attempts <n>", "Max attempts per round (0=unlimited)", "0")
   .action(async (opts) => {
+    // Validate prompt source
+    if (!opts.prompt && !opts.promptFile) {
+      console.error("Error: either --prompt or --prompt-file must be specified");
+      process.exit(1);
+    }
+
     // Validate agent
     const agentType = opts.agent as AgentType;
     if (!AGENTS[agentType]) {
@@ -39,7 +45,7 @@ program
     }
 
     // Resolve prompt
-    let prompt = opts.prompt;
+    let prompt = opts.prompt || "";
     if (opts.promptFile) {
       const filePath = path.resolve(opts.promptFile);
       if (!fs.existsSync(filePath)) {
@@ -49,11 +55,11 @@ program
       prompt = fs.readFileSync(filePath, "utf-8");
     }
 
-    // Resolve logs dir
+    // Resolve logs dir (default to hidden .ralph/logs/ to avoid clutter)
     const ts = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
     const logsDir = opts.logsDir
       ? path.resolve(opts.logsDir)
-      : path.resolve(`logs-ralph-${ts}`);
+      : path.resolve(`.ralph/logs/${ts}`);
     fs.mkdirSync(logsDir, { recursive: true });
 
     const ralphOpts: RalphLoopOptions = {

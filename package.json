@@ -1,0 +1,22 @@
+{
+  "name": "@kiblazer/ralph-run",
+  "version": "1.0.0",
+  "description": "Unattended iterative Claude Code execution loop",
+  "main": "dist/index.js",
+  "bin": {
+    "ralph-run": "bin/ralph-run.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["claude-code", "ralph-loop", "agent-loop", "automation"],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0"
+  }
+}
